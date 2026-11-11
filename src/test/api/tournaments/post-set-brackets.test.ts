@@ -294,4 +294,16 @@ describe("POST /tournaments/events/:eventId/set-brackets", () => {
     assert.equal(res.status, 404);
     assert.deepStrictEqual(res.body, getAppError(new EventNotFoundError(200_000)));
   });
+
+  it("returns unauthorized when user is not logged in", async () => {
+    const res = await request(200_000);
+
+    assert.equal(res.statusCode, 401);
+  });
+
+  it("returns forbidden when user can't manage events", async () => {
+    const res = await loginAs(testUser1, request(200_000));
+
+    assert.equal(res.statusCode, 403);
+  });
 });
