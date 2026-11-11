@@ -102,7 +102,8 @@ export const tournamentsRepository = {
         );
 
         const matchupsMap = new Map(matchups.map((m) => [m.id, m]));
-        await switchMatchupParticipantsAsync(matchupsMap, matchup, loser, winner);
+        const winnerNextMatchup = matchupsMap.get(matchup.winnerNextMatchup.id)!
+        await switchMatchupParticipantsAsync(matchupsMap, winnerNextMatchup, loser, winner);
         if (matchup.loserNextMatchup) {
           await addLoserParticipantToNextMatchupAsync(matchup, loser);
           const loserNextMatchup = matchupsMap.get(matchup.loserNextMatchup.id)!;
@@ -436,7 +437,15 @@ async function switchMatchupParticipantsAsync(
       }
     }
 
-    if (nextParticipants[1 - nextIndex]?.id === participant2.id) {
+    if (nextParticipants[nextIndex]?.id === participant2.id) {
+      if (nextIndex === 0) {
+        next.participant1 = participant1;
+      } else {
+        next.participant2 = participant1;
+      }
+    }
+
+    if (matchup.type === "loser" && nextParticipants[1 - nextIndex]?.id === participant2.id) {
       if (nextIndex === 0) {
         next.participant2 = participant1;
       } else {
