@@ -37,6 +37,7 @@ import { tournamentUniqueParticipantAliasValidator } from "./validators/tourname
 import { tournamentUniqueParticipantValidator } from "./validators/tournament-unique-participant.validator";
 import { tournamentUpdatedDateValidator } from "./validators/tournament-updated-date.validator";
 
+const bracketsCache = new Map<number, TournamentBracketsDto>();
 const bracketsSubscribers: TournamentBracketsSubscriber[] = [];
 
 export const tournamentsService = {
@@ -81,14 +82,19 @@ export const tournamentsService = {
     eventId: number,
     callback: (brackets: TournamentBracketsDto) => void,
   ) {
-    const brackets = await getEventBracketsDtosAsync(eventId);
-    callback(brackets);
     const subscriberId = crypto.randomUUID();
     bracketsSubscribers.push({
       id: subscriberId,
       eventId,
       handler: callback,
     });
+
+    const cachedBrackets = bracketsCache.get(eventId);
+    if (cachedBrackets) {
+      callback(cachedBrackets);
+    } else {
+      updateBracketsCacheAsync(eventId);
+    }
 
     return subscriberId;
   },
@@ -148,6 +154,7 @@ export const tournamentsService = {
     );
 
     await tournamentsRepository.setMatchupsAsync(event, setMatchups);
+    updateBracketsCacheAsync(eventId)
   },
 
   async setMatchupWinnerAsync({ matchupId, winnerIndex }: SetTournamentMatchupWinnerDto) {
@@ -158,10 +165,7 @@ export const tournamentsService = {
     }
 
     await tournamentsRepository.setMatchupWinnerAsync(matchup, winnerIndex);
-    const brackets = await getEventBracketsDtosAsync(matchup.event.id);
-    bracketsSubscribers
-      .filter((s) => s.eventId === matchup.event.id)
-      .forEach((s) => s.handler(brackets));
+    updateBracketsCacheAsync(matchup.event.id);
   },
 
   async disqualifyParticipantAsync(participantId: number) {
@@ -209,7 +213,7 @@ async function getMatchupByIdAsync(matchupId: number) {
   return matchup;
 }
 
-async function getEventBracketsDtosAsync(eventId: number): Promise<TournamentBracketsDto> {
+async function getEventBracketsDtoAsync(eventId: number): Promise<TournamentBracketsDto> {
   const event = await getEventByIdAsync(eventId);
   const matchups = await tournamentsRepository.getEventMatchupsAsync(eventId);
   if (matchups.length === 0) return { winnerBrackets: [], loserBrackets: [] };
@@ -276,6 +280,12 @@ function checkEventNotEnded(event: TournamentEvent) {
   if (event.end) {
     throw new EventEndedError(event.id, event.end!);
   }
+}
+
+async function updateBracketsCacheAsync(eventId: number) {
+  const brackets = await getEventBracketsDtoAsync(eventId);
+  bracketsCache.set(eventId, brackets);
+  bracketsSubscribers.filter((s) => s.eventId === eventId).forEach((s) => s.handler(brackets));
 }
 
 function validateEvent(
