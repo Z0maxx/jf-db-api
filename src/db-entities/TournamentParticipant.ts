@@ -7,7 +7,7 @@ export class TournamentParticipant extends BaseEntity {
   id!: number;
   resigned: boolean & Opt = false;
   disqualified: boolean & Opt = false;
-  alias: string & Opt = '';
+  alias: string & Opt = "";
   user!: Ref<User>;
   event!: Ref<TournamentEvent>;
 }
@@ -20,7 +20,7 @@ export const TournamentParticipantSchema = defineEntity({
     id: p.integer().primary(),
     resigned: p.boolean(),
     disqualified: p.boolean(),
-    alias: p.string().length(30).defaultRaw(''),
+    alias: p.string().length(30).defaultRaw(""),
     user: () =>
       p
         .manyToOne(User)
