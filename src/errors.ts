@@ -108,6 +108,17 @@ export class MatchupParticpantNotFound extends NotFoundError {
   constructor(matchupId: number, winnerIndex: number) {
     super();
     this.message = `Participant '${winnerIndex + 1}' is not set for matchup with id '${matchupId}'`;
+export class LeaderboardItemNotFoundError extends NotFoundByIdError {
+  constructor(itemId: number) {
+    super("Leaderboard item", itemId);
+    this.name = "LeaderboardItemNotFoundError";
+  }
+}
+
+export class TempusServerNotFoundError extends NotFoundByIdError {
+  constructor(serverId: number) {
+    super("Tempus server", serverId);
+    this.name = "TempusServerNotFoundError";
   }
 }
 
