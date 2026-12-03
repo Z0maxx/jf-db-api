@@ -3,6 +3,7 @@ import z from "zod";
 import { CreateAllOutEventSchema } from "#/all-out/all-out.schemas";
 import { DivisionType } from "#/db-entities/Division";
 import { MonthlyEventType } from "#/db-entities/MonthlyEvent";
+import { TournamentEventType } from "#/db-entities/TournamentEvent";
 import { UserTempusIdStatus } from "#/db-entities/User";
 import { DivisionSchema, DivisionsListSchema } from "#/divisions/divisions.schemas";
 import { CreateLanEventSchema } from "#/lan/lan.schemas";
@@ -18,6 +19,12 @@ import {
   TempusIdSchema,
   UserQuerySchema,
 } from "#/schemas";
+import {
+  CreateTournamentEventSchema,
+  CreateTournamentParticipantSchema,
+  SetTournamentMatchupsSchema,
+  SetTournamentMatchupWinnerSchema,
+} from "#/tournaments/tournaments.schemas";
 import { SetUserDivisionsSchema, SetUserRoleSchema } from "#/users/users.schemas";
 
 const registry = z.registry<{ id: string }>();
@@ -131,6 +138,10 @@ register("CreateMonthlyEvent", CreateMonthlyEventSchema);
 register("MonthlyTimeSubmission", MonthlyTimeSubmissionSchema);
 register("CreateAllOutEvent", CreateAllOutEventSchema);
 register("CreateLanEvent", CreateLanEventSchema);
+register("CreateTournamentEvent", CreateTournamentEventSchema);
+register("CreateTournamentParticipant", CreateTournamentParticipantSchema);
+register("SetTournamentMatchups", SetTournamentMatchupsSchema);
+register("SetTournamentMatchupWinner", SetTournamentMatchupWinnerSchema);
 register("LeaderboardQuery", LeaderboardQuerySchema);
 register("UserQuery", UserQuerySchema);
 register("TempusId", TempusIdSchema);
@@ -219,6 +230,77 @@ register(
       demoman: z.array(z.string()),
     }),
     participants: z.array(lanParticipant),
+  }),
+);
+const tournamentParticipant = register(
+  "TournamentParticipant",
+  steamUser.extend({
+    id: z.number().int().positive(),
+    resigned: z.boolean(),
+    alias: z.string(),
+    soldierDivision: division,
+    demomanDivision: division,
+  }),
+);
+const tournamentMap = register(
+  "TournamentMap",
+  z.object({
+    id: z.number().int().positive(),
+    name: z.string(),
+  }),
+);
+register(
+  "TournamentEventPreview",
+  z.object({
+    id: z.number().int().positive(),
+    type: z.enum(Object.values(TournamentEventType)),
+    description: z.string(),
+    start: dateTime,
+    end: dateTime.optional(),
+    canceled: z.boolean(),
+  }),
+);
+register(
+  "TournamentEventDetails",
+  z.object({
+    id: z.number().int().positive(),
+    type: z.enum(Object.values(TournamentEventType)),
+    description: z.string(),
+    start: dateTime,
+    end: dateTime.optional(),
+    canceled: z.boolean(),
+    maps: z.array(tournamentMap),
+    participants: z.array(tournamentParticipant),
+  }),
+);
+const tournamentMatchupParticipant = steamUser.extend({
+  id: z.number().int().positive(),
+  alias: z.string(),
+});
+const tournamentMatchup = register(
+  "TournamentMatchup",
+  z.object({
+    id: z.number().int().positive(),
+    orderIndex: z.number().int().nonnegative(),
+    winnerIndex: z.union([z.literal(0), z.literal(1)]).optional(),
+    participants: z.tuple([
+      tournamentMatchupParticipant.nullable(),
+      tournamentMatchupParticipant.nullable(),
+    ]),
+  }),
+);
+const tournamentBracket = register(
+  "TournamentBracket",
+  z.object({
+    bracketIndex: z.number().int().nonnegative(),
+    matchups: z.array(tournamentMatchup),
+  }),
+);
+register(
+  "TournamentBrackets",
+  z.object({
+    winnerBrackets: z.array(tournamentBracket),
+    loserBrackets: z.array(tournamentBracket),
   }),
 );
 register(
