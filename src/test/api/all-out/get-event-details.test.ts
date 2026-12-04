@@ -131,7 +131,7 @@ describe("GET /all-out/events/:eventId", () => {
     });
   });
 
-  it("returns not found error when event doesn't exist", async () => {
+  it("returns event not found error when event doesn't exist", async () => {
     const res = await request(200_000);
 
     assert.equal(res.statusCode, 404);

@@ -43,7 +43,7 @@ describe("POST /lan/participants/:participantId/disqualify", () => {
     assert(participant.disqualified);
   });
 
-  it("returns not found error when participant doesn't exist", async () => {
+  it("returns participant not found error when participant doesn't exist", async () => {
     const res = await loginAs(testHeadAdmin, request(200_000));
 
     assert.equal(res.status, 404);

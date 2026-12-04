@@ -269,7 +269,7 @@ describe("PUT /lan/events/:eventId", () => {
     });
   });
 
-  it("returns not found error when participant user doesn't exist", async () => {
+  it("returns users not found error when participant user doesn't exist", async () => {
     const originalEvent = await ctx.lan.events.upsert({
       name: "lan event",
       start: new Date(`2030-01-01 10:00`),
@@ -297,7 +297,7 @@ describe("PUT /lan/events/:eventId", () => {
     assert.deepStrictEqual(res.body, getAppError(new UsersNotFoundError([200_000])));
   });
 
-  it("returns not found error when event doesn't exist", async () => {
+  it("returns event not found error when event doesn't exist", async () => {
     const event = {
       name: "lan event",
       description: "description",

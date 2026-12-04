@@ -169,7 +169,7 @@ describe("POST /tournaments/events", () => {
     assert.equal(res.statusCode, 400);
   });
 
-  it("returns not found error when participant user doesn't exist", async () => {
+  it("returns users not found error when participant user doesn't exist", async () => {
     const event = {
       type: "soldier",
       description: "description",

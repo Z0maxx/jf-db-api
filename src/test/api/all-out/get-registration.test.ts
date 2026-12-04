@@ -57,7 +57,7 @@ describe("GET /all-out/events/:eventId/registration", () => {
     assert.deepStrictEqual(res3.body, { registered: true, resigned: true });
   });
 
-  it("returns not found error when event doesn't exist", async () => {
+  it("returns event not found error when event doesn't exist", async () => {
     const res = await loginAs(testUser1, request(200000));
 
     assert.equal(res.statusCode, 404);

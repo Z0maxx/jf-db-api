@@ -198,7 +198,7 @@ describe("POST /lan/events", () => {
     });
   });
 
-  it("returns not found error when participant user doesn't exist", async () => {
+  it("returns users not found error when participant user doesn't exist", async () => {
     const event = {
       name: "lan event",
       description: "description",
