@@ -60,7 +60,7 @@ lanRouter.post(
   userCan("manage events"),
   id("participantId"),
   async (req, res) => {
-    await lanService.disqualifyParticipant(req.ids.participantId);
+    await lanService.disqualifyParticipantAsync(req.ids.participantId);
     res.status(204).send();
   },
 );
