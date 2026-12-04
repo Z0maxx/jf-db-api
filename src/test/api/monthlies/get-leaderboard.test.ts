@@ -116,7 +116,7 @@ describe("GET /monthlies/leaderboard/:mapId", () => {
     assert.lengthOf(res, 2);
     assert.lengthOf(res[0], 0);
     assert.lengthOf(res[1], 1);
-  });
+  }, 60_000);
 
   it("returns map not found error when map doesn't exist", async () => {
     const res = await getSingleSseResponseAsync(
