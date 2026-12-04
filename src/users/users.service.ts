@@ -148,7 +148,7 @@ async function updateUserParticipationsAsync(user: LoadedUser) {
 
   const upcomingMonthlyParticipations = await user.monthlyParticipantCollection.loadItems({
     where: { event: { start: { $gt: now } } },
-  })
+  });
 
   await Promise.all([
     ...upcomingAllOutParticipations.map(async (p) => {
@@ -162,19 +162,16 @@ async function updateUserParticipationsAsync(user: LoadedUser) {
       }
     }),
     ...upcomingMonthlyParticipations.map(async (p) => {
-      const event = await p.event.load({ populate: ["type"] })
+      const event = await p.event.load({ populate: ["type"] });
       if (!event) {
-        throw new EventNotFoundError(p.event.id)
+        throw new EventNotFoundError(p.event.id);
       }
 
-      const division = user.divisionCollection.$.find(d => d.type === event.type)!
+      const division = user.divisionCollection.$.find((d) => d.type === event.type)!;
       if (!(await monthliesRepository.userHasEventDivisionsAsync(p.event.id, user))) {
         return monthliesRepository.deleteRegistrationAsync({ user, eventId: p.event.id });
       } else {
-        return monthliesRepository.setParticipantDivisionAsync(
-          p,
-          division,
-        );
+        return monthliesRepository.setParticipantDivisionAsync(p, division);
       }
     }),
   ]);
