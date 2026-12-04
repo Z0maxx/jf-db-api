@@ -102,7 +102,7 @@ export const tournamentsRepository = {
         );
 
         const matchupsMap = new Map(matchups.map((m) => [m.id, m]));
-        const winnerNextMatchup = matchupsMap.get(matchup.winnerNextMatchup.id)!
+        const winnerNextMatchup = matchupsMap.get(matchup.winnerNextMatchup.id)!;
         await switchMatchupParticipantsAsync(matchupsMap, winnerNextMatchup, loser, winner);
         if (matchup.loserNextMatchup) {
           await addLoserParticipantToNextMatchupAsync(matchup, loser);

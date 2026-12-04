@@ -13,6 +13,7 @@ import { errorHandler } from "./middlewares/error-handler.middleware";
 import { monthliesRouter } from "./monthlies/monthlies.router";
 import { openApiDocument } from "./openapi/document";
 import { rolesRouter } from "./roles/roles.router";
+import { tempusRouter } from "./tempus/tempus.router";
 import { tournamentsRouter } from "./tournaments/tournaments.router";
 import { usersRouter } from "./users/users.router";
 
@@ -47,5 +48,6 @@ app.use("/divisions", divisionsRouter);
 app.use("/claims", claimsRouter);
 app.use("/roles", rolesRouter);
 app.use("/users", usersRouter);
+app.use("/tempus", tempusRouter);
 
 app.use(errorHandler);

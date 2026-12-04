@@ -84,7 +84,7 @@ export function getSSeResponsesAsync(
         if (i <= responseCount) {
           responses.push(JSON.parse(ev.data));
         }
-        
+
         if (i === responseCount) {
           res(responses);
           ac.abort();
