@@ -38,7 +38,7 @@ describe("POST /lan/events/:eventId/cancel", () => {
     assert(event.canceled);
   });
 
-  it("returns not found error when event doesn't exist", async () => {
+  it("returns event not found error when event doesn't exist", async () => {
     const res = await loginAs(testHeadAdmin, request(200_000));
 
     assert.equal(res.statusCode, 404);

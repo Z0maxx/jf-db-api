@@ -107,7 +107,7 @@ describe("GET /all-out/leaderboard/stage-1", () => {
     assert.isEmpty(res.body);
   });
 
-  it("returns not found error when map doesn't exist", async () => {
+  it("returns map not found error when map doesn't exist", async () => {
     const queryParams = new URLSearchParams({
       mapId: "200000",
       page: "2",

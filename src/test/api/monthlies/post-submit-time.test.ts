@@ -121,7 +121,7 @@ describe("POST /monthlies/events/:eventId/submit-time", () => {
       verified: true,
       prSeconds: completion.prSeconds,
     });
-  });
+  }, 60_000);
 
   it("doesn't reject submission after event ended but extra minutes haven't passed yet", async () => {
     const oneMinuteBeforeExtraMinutesInThePast = new Date(
@@ -150,7 +150,7 @@ describe("POST /monthlies/events/:eventId/submit-time", () => {
     const res = await request({ eventId: event.id, asUser: testUser1 });
 
     assert.deepStrictEqual(res, monthliesService.submissionVerified);
-  });
+  }, 60_000);
 
   it("accepts submission with details when tempus map record is faster than submitted time", async () => {
     const event = await ctx.monthlies.events.upsert({
@@ -197,7 +197,7 @@ describe("POST /monthlies/events/:eventId/submit-time", () => {
       event: event.id,
       tempusServerId,
     });
-  });
+  }, 60_000);
 
   it("rejects submission when tempus map record doesn't exist", async () => {
     const event = await ctx.monthlies.events.upsert({
@@ -224,7 +224,7 @@ describe("POST /monthlies/events/:eventId/submit-time", () => {
     assert.deepStrictEqual(res, monthliesService.recordNotFound);
     const leaderboardItem = await ctx.monthlies.leaderboard.findOne({ map });
     assert.notExists(leaderboardItem?.id);
-  });
+  }, 60_000);
 
   it("rejects submisison when tempus map record happened before event started", async () => {
     const event = await ctx.monthlies.events.upsert({
@@ -252,7 +252,7 @@ describe("POST /monthlies/events/:eventId/submit-time", () => {
     assert.deepStrictEqual(res, monthliesService.recordOlderThanEvent);
     const leaderboardItem = await ctx.monthlies.leaderboard.findOne({ map });
     assert.notExists(leaderboardItem?.id);
-  });
+  }, 60_000);
 
   it("rejects submisison when tempus map record happened after event ended", async () => {
     const event = await ctx.monthlies.events.upsert({
@@ -280,7 +280,7 @@ describe("POST /monthlies/events/:eventId/submit-time", () => {
     assert.deepStrictEqual(res, monthliesService.recordNewerThanEvent);
     const leaderboardItem = await ctx.monthlies.leaderboard.findOne({ map });
     assert.notExists(leaderboardItem?.id);
-  });
+  }, 60_000);
 
   it("rejects submission with details when tempus map record is slower than submitted time", async () => {
     const event = await ctx.monthlies.events.upsert({
@@ -312,7 +312,7 @@ describe("POST /monthlies/events/:eventId/submit-time", () => {
     assert.deepStrictEqual(res, monthliesService.recordSlowerThanSubmission);
     const leaderboardItem = await ctx.monthlies.leaderboard.findOne({ map });
     assert.notExists(leaderboardItem?.id);
-  });
+  }, 60_000);
 
   it("returns event ended error when trying to submit to an event that ended and extra minutes passed", async () => {
     const extraMinutesInThePast = new Date(

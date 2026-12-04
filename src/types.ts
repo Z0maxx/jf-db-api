@@ -83,6 +83,11 @@ export type Schedule = {
   later: string;
 };
 
+export type StageInvalidDateFields = {
+  stage: number;
+  invalidDateFields: string[]
+}
+
 export type LoadedUser = Loaded<User, "role.claimCollection" | "divisionCollection">;
 
 export type DemoChatMessage = {

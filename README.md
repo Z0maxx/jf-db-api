@@ -25,4 +25,4 @@ Enable this option to log the mysql commands executed by Mikro ORM
 ## Testing
 Run "npm run test:api" command in the root folder to execute tests
 ## API documentation
-Wrote API tests to serve as a basic documentation while also testing the endpoints, but planning to write an OpenAPI spec to use in Swagger
+Visit /openapi.json for openapi doc, check API tests for more details

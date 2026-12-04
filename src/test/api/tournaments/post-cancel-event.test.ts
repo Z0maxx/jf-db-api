@@ -55,7 +55,7 @@ describe("POST /tournaments/events/:eventId/cancel", () => {
     assert.deepStrictEqual(res.body, getAppError(new EventEndedError(event.id, event.end!)));
   });
 
-  it("returns not found error when event doesn't exist", async () => {
+  it("returns event not found error when event doesn't exist", async () => {
     const res = await loginAs(testHeadAdmin, request(200_000));
 
     assert.equal(res.statusCode, 404);

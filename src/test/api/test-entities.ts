@@ -66,6 +66,8 @@ export async function createTestEntitiesAsync() {
 
   user1.divisionCollection.set([testSoldierDivision, testDemomanDivision]);
   user2.divisionCollection.set([testSoldierDivision, testDemomanDivision]);
+  user3.divisionCollection.set([testSoldierDivision, testDemomanDivision]);
+  user4.divisionCollection.set([testSoldierDivision, testDemomanDivision]);
   headAdmin.divisionCollection.set([testSoldierDivision, testDemomanDivision]);
 
   await ctx.saveAsync();

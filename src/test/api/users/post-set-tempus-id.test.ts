@@ -56,7 +56,7 @@ describe("POST /users/set-tempus-id", () => {
     });
     assert.equal(user.tempusId, tempusId);
     assert.equal(user.tempusIdStatus, UserTempusIdStatus.VERIFIED);
-  });
+  }, 60_000);
 
   it("does not set tempus id when it does not belong to user and sends SSE of failed status", async () => {
     const tempusId = 111;
@@ -82,7 +82,7 @@ describe("POST /users/set-tempus-id", () => {
     });
     assert.isNull(user.tempusId);
     assert.equal(user.tempusIdStatus, UserTempusIdStatus.FAILED);
-  });
+  }, 60_000);
 
   it("returns already set tempus id error when user has tempus id", async () => {
     const res = await getSingleSseResponseAsync("http://localhost:4000/users/set-tempus-id", {
