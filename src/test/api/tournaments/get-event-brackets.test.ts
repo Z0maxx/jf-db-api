@@ -1,11 +1,19 @@
-import { afterAll, assert, beforeAll, describe, it } from "vitest";
-import { createServerAsync, getSingleSseResponseAsync, getSSeResponsesAsync, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
 import { BaseEntity } from "@mikro-orm/core";
+import { Server } from "http";
+import { afterAll, assert, beforeAll, describe, it } from "vitest";
+
 import { ctx } from "#/db-context";
 import { TournamentEventType } from "#/db-entities/TournamentEvent";
 import { tournamentsService } from "#/tournaments/tournaments.service";
+
 import { testUser1, testUser2, testUser3, testUser4 } from "../test-entities";
-import { Server } from "http";
+import {
+  createServerAsync,
+  getSingleSseResponseAsync,
+  getSSeResponsesAsync,
+  setupApiTestSuiteAsync,
+  teardownApiTestSuiteAsync,
+} from "../util";
 import { assortMatchups } from "./util";
 
 let server: Server;
@@ -65,7 +73,9 @@ describe("GET /tournaments/events/:eventId/brackets", async () => {
       ],
     });
 
-    const res = await getSingleSseResponseAsync(`http://localhost:4003/tournaments/events/${event.id}/brackets`)
+    const res = await getSingleSseResponseAsync(
+      `http://localhost:4003/tournaments/events/${event.id}/brackets`,
+    );
 
     assert.containsSubset(res, {
       winnerBrackets: [
@@ -78,14 +88,14 @@ describe("GET /tournaments/events/:eventId/brackets", async () => {
                 {
                   id: participant1.id,
                   alias: participant1.alias,
-                  steam64Id: testUser1.steam64Id
+                  steam64Id: testUser1.steam64Id,
                 },
                 {
                   id: participant2.id,
                   alias: participant2.alias,
-                  steam64Id: testUser2.steam64Id
-                }
-              ]
+                  steam64Id: testUser2.steam64Id,
+                },
+              ],
             },
             {
               orderIndex: 2,
@@ -93,35 +103,35 @@ describe("GET /tournaments/events/:eventId/brackets", async () => {
                 {
                   id: participant3.id,
                   alias: participant3.alias,
-                  steam64Id: testUser3.steam64Id
+                  steam64Id: testUser3.steam64Id,
                 },
                 {
                   id: participant4.id,
                   alias: participant4.alias,
-                  steam64Id: testUser4.steam64Id
-                }
-              ]
-            }
-          ]
+                  steam64Id: testUser4.steam64Id,
+                },
+              ],
+            },
+          ],
         },
         {
           bracketIndex: 1,
           matchups: [
             {
               orderIndex: 3,
-              participants: [null, null]
-            }
-          ]
+              participants: [null, null],
+            },
+          ],
         },
         {
           bracketIndex: 2,
           matchups: [
             {
               orderIndex: 6,
-              participants: [null, null]
-            }
-          ]
-        }
+              participants: [null, null],
+            },
+          ],
+        },
       ],
       loserBrackets: [
         {
@@ -129,24 +139,27 @@ describe("GET /tournaments/events/:eventId/brackets", async () => {
           matchups: [
             {
               orderIndex: 4,
-              participants: [null, null]
-            }
-          ]
+              participants: [null, null],
+            },
+          ],
         },
         {
           bracketIndex: 1,
           matchups: [
             {
               orderIndex: 5,
-              participants: [null, null]
-            }
-          ]
-        }
-      ]
-    })
+              participants: [null, null],
+            },
+          ],
+        },
+      ],
+    });
 
-    assert.containsSubset(Object.keys(res.winnerBrackets[0].matchups[0].participants[0]), ["avatar", "name"])
-  })
+    assert.containsSubset(Object.keys(res.winnerBrackets[0].matchups[0].participants[0]), [
+      "avatar",
+      "name",
+    ]);
+  });
 
   it("sends SSE of brackets when brackets are reset", async () => {
     const event = await ctx.tournaments.events.upsert({
@@ -187,15 +200,18 @@ describe("GET /tournaments/events/:eventId/brackets", async () => {
           },
         ],
       });
-    }
-    await setMatchupsAsync()
+    };
+    await setMatchupsAsync();
 
-    const bracketsResponses = getSSeResponsesAsync(`http://localhost:4003/tournaments/events/${event.id}/brackets`, { responseCount: 2 })
-    await setMatchupsAsync()
+    const bracketsResponses = getSSeResponsesAsync(
+      `http://localhost:4003/tournaments/events/${event.id}/brackets`,
+      { responseCount: 2 },
+    );
+    await setMatchupsAsync();
 
-    const res = await bracketsResponses
-    assert.lengthOf(res, 2)
-  })
+    const res = await bracketsResponses;
+    assert.lengthOf(res, 2);
+  });
 
   it("sends SSE of brackets when winner is selected", async () => {
     const event = await ctx.tournaments.events.upsert({
@@ -235,16 +251,19 @@ describe("GET /tournaments/events/:eventId/brackets", async () => {
         },
       ],
     });
-    const matchups = await ctx.tournaments.matchups.find({ event })
-    const { winnerMatchups } = assortMatchups(matchups)
+    const matchups = await ctx.tournaments.matchups.find({ event });
+    const { winnerMatchups } = assortMatchups(matchups);
 
-    const bracketsResponses = getSSeResponsesAsync(`http://localhost:4003/tournaments/events/${event.id}/brackets`, { responseCount: 2 })
+    const bracketsResponses = getSSeResponsesAsync(
+      `http://localhost:4003/tournaments/events/${event.id}/brackets`,
+      { responseCount: 2 },
+    );
     await tournamentsService.setMatchupWinnerAsync({
       matchupId: winnerMatchups[0].id,
-      winnerIndex: 0
-    })
+      winnerIndex: 0,
+    });
 
-    const res = await bracketsResponses
-    assert.lengthOf(res, 2)
-  })
-})
+    const res = await bracketsResponses;
+    assert.lengthOf(res, 2);
+  });
+});

@@ -85,8 +85,8 @@ export type Schedule = {
 
 export type StageInvalidDateFields = {
   stage: number;
-  invalidDateFields: string[]
-}
+  invalidDateFields: string[];
+};
 
 export type LoadedUser = Loaded<User, "role.claimCollection" | "divisionCollection">;
 

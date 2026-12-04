@@ -154,7 +154,7 @@ export const tournamentsService = {
     );
 
     await tournamentsRepository.setMatchupsAsync(event, setMatchups);
-    updateBracketsCacheAsync(eventId)
+    updateBracketsCacheAsync(eventId);
   },
 
   async setMatchupWinnerAsync({ matchupId, winnerIndex }: SetTournamentMatchupWinnerDto) {
