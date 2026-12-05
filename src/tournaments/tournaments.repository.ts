@@ -15,7 +15,7 @@ import {
 
 export const tournamentsRepository = {
   async getAllEventsAsync() {
-    return await ctx.tournaments.events.findAll();
+    return await ctx.tournaments.events.findAll({ orderBy: { start: "DESC" } });
   },
 
   async getEventByIdAsync(eventId: number) {
