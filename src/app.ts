@@ -8,6 +8,7 @@ import { claimsRouter } from "./claims/claims.router";
 import { ctx } from "./db-context";
 import { divisionsRouter } from "./divisions/divisions.router";
 import { envConfig } from "./env-config";
+import { eventsRouter } from "./events/events.router";
 import { lanRouter } from "./lan/lan.router";
 import { errorHandler } from "./middlewares/error-handler.middleware";
 import { monthliesRouter } from "./monthlies/monthlies.router";
@@ -49,5 +50,6 @@ app.use("/claims", claimsRouter);
 app.use("/roles", rolesRouter);
 app.use("/users", usersRouter);
 app.use("/tempus", tempusRouter);
+app.use("/events", eventsRouter);
 
 app.use(errorHandler);
