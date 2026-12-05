@@ -68,10 +68,9 @@ export const tournamentsService = {
 
   async getAllEventPreviewsAsync(): Promise<TournamentEventPreviewDto[]> {
     const events = await tournamentsRepository.getAllEventsAsync();
-    return events.map(({ id, type, description, start, end, canceled }) => ({
+    return events.map(({ id, type, start, end, canceled }) => ({
       id,
       type,
-      description,
       start,
       end,
       canceled,

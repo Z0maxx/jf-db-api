@@ -21,13 +21,13 @@ export type CreateTournamentEventDto = z.infer<typeof CreateTournamentEventSchem
 export type TournamentEventPreviewDto = {
   id: number;
   type: TTournamentEventType;
-  description: string;
   start: Date;
   end: Date | undefined;
   canceled: boolean;
 };
 
 export type TournamentEventDetailsDto = TournamentEventPreviewDto & {
+  description: string;
   maps: string[];
   participants: TournamentParticipantDto[];
 };
