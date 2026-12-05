@@ -18,7 +18,7 @@ import { CreateAllOutEventDto } from "./all-out.types";
 
 export const allOutRepository = {
   async getAllEventsAsync(): Promise<AllOutEvent[]> {
-    return await ctx.allOut.events.findAll();
+    return await ctx.allOut.events.findAll({ orderBy: { stage1Start: "DESC" } });
   },
 
   async getEventByIdAsync(eventId: number) {

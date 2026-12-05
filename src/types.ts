@@ -1,14 +1,18 @@
 import { Loaded } from "@mikro-orm/core";
 import z from "zod";
 
+import { AllOutEventPreviewDto } from "./all-out/all-out.types";
 import { TUserTempusIdStatus, User } from "./db-entities/User";
 import { DivisionDto } from "./divisions/divisions.types";
+import { LanEventPreviewDto } from "./lan/lan.types";
+import { MonthlyEventPreviewDto } from "./monthlies/monthlies.types";
 import {
   CreateDivisionMapSchema,
   CreateTimeLimitedDivisionMapSchema,
   LeaderboardQuerySchema,
 } from "./schemas";
 import { SteamUser } from "./steam/steam.types";
+import { TournamentEventPreviewDto } from "./tournaments/tournaments.types";
 
 export type PrDto = {
   seconds: number;
@@ -106,4 +110,13 @@ export type DemoContent = {
   chat: DemoChatMessage[];
   users: Record<string, DemoUser>;
   intervalPerTick: number;
+};
+
+export type EventPreviewDto = {
+  type: "monthly" | "lan" | "all-out" | "tournament";
+  event:
+    | MonthlyEventPreviewDto
+    | LanEventPreviewDto
+    | AllOutEventPreviewDto
+    | TournamentEventPreviewDto;
 };

@@ -15,7 +15,7 @@ import { CreateMonthlyEventDto } from "./monthlies.types";
 
 export const monthliesRepository = {
   async getAllEventsAsync() {
-    return await ctx.monthlies.events.findAll();
+    return await ctx.monthlies.events.findAll({ orderBy: { start: "DESC" } });
   },
 
   async getEventByIdAsync(eventId: number) {

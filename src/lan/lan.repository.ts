@@ -9,7 +9,7 @@ import { CreateLanEventDto, CreateLanParticipantDto } from "./lan.types";
 
 export const lanRepository = {
   async getAllEventsAsync() {
-    return await ctx.lan.events.findAll();
+    return await ctx.lan.events.findAll({ orderBy: { start: "DESC" } });
   },
 
   async getEventByIdAsync(eventId: number) {
