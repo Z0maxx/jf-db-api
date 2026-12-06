@@ -2,7 +2,7 @@ import z from "zod";
 
 export const CreateDivisionMapSchema = z.object({
   name: z.string().nonempty().max(50),
-  divisionId: z.number().positive(),
+  divisionId: z.int().positive(),
 });
 
 export const CreateTimeLimitedDivisionMapSchema = z.object({
@@ -11,13 +11,13 @@ export const CreateTimeLimitedDivisionMapSchema = z.object({
 });
 
 export const LeaderboardQuerySchema = z.object({
-  mapId: z.coerce.number().positive(),
-  page: z.coerce.number().positive(),
-  pageSize: z.coerce.number().positive(),
+  mapId: z.coerce.number().int().positive(),
+  page: z.coerce.number().int().positive(),
+  pageSize: z.coerce.number().int().positive(),
 });
 
 export const TempusIdSchema = z.object({
-  tempusId: z.number().positive(),
+  tempusId: z.int().positive(),
 });
 
 export const UserQuerySchema = z.object({
