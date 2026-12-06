@@ -13,6 +13,10 @@ divisionsRouter.get("/", async (_, res) => {
   res.status(200).json(await divisionsService.getAllDivisionsAsync());
 });
 
+divisionsRouter.get("/users", async (_, res) => {
+  res.status(200).json(await divisionsService.getAllDivisionUsersAsync());
+});
+
 divisionsRouter.post(
   "/",
   loggedIn,

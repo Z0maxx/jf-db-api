@@ -1,8 +1,14 @@
 import { ValidationError } from "#/errors";
+import { steamService } from "#/steam/steam.service";
 
 import { DivisionsHaveUsersError, UnassignedDivisionsDeletedError } from "./divisions.errors";
 import { divisionsRepository } from "./divisions.repository";
-import { DivisionsListDto, DivisionDto, DivisionValidator } from "./divisions.types";
+import {
+  DivisionsListDto,
+  DivisionDto,
+  DivisionValidator,
+  ClassDivisionUsersDto,
+} from "./divisions.types";
 import { divisionUniqueNameValidator } from "./validators/division-unique-name.validator";
 
 export const divisionsService = {
@@ -12,6 +18,33 @@ export const divisionsService = {
     return {
       soldier: groups.soldier!.map(({ id, name, color }) => ({ id, name, color })),
       demoman: groups.demoman!.map(({ id, name, color }) => ({ id, name, color })),
+    };
+  },
+
+  async getAllDivisionUsersAsync(): Promise<ClassDivisionUsersDto> {
+    const divisions = await divisionsRepository.getAllDivisionsWithUsersAsync();
+    const groups = Object.groupBy(divisions, (d) => d.type);
+    const [soldier, demoman] = [groups.soldier, groups.demoman].map(
+      async (d) =>
+        await Promise.all(
+          d!.map(async ({ name, color, userCollection }) => {
+            const users = await steamService.getUsersAsync(
+              userCollection.$.map((u) => u.steam64Id),
+            );
+            return {
+              users: Array.from(users.values()),
+              division: {
+                name,
+                color,
+              },
+            };
+          }),
+        ),
+    );
+
+    return {
+      soldier: await soldier,
+      demoman: await demoman,
     };
   },
 
