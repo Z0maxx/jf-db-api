@@ -156,7 +156,21 @@ register(
     demoman: z.array(divisionWithId),
   }),
 );
+const divisionUsers = register(
+  "DivisionUsers",
+  z.object({
+    division,
+    users: z.array(steamUser),
+  }),
+);
 register(
+  "ClassDivisionUsers",
+  z.object({
+    soldier: z.array(divisionUsers),
+    demoman: z.array(divisionUsers),
+  }),
+);
+const monthlyEventPreview = register(
   "MonthlyEventPreview",
   z.object({
     id: z.int().positive(),
@@ -205,7 +219,7 @@ register(
     resigned: z.boolean(),
   }),
 );
-register(
+const lanEventPreview = register(
   "LanEventPreview",
   z.object({
     id: z.int().positive(),
@@ -249,7 +263,7 @@ const tournamentMap = register(
     name: z.string(),
   }),
 );
-register(
+const tournamentEventPreview = register(
   "TournamentEventPreview",
   z.object({
     id: z.int().positive(),
@@ -303,7 +317,7 @@ register(
     loserBrackets: z.array(tournamentBracket),
   }),
 );
-register(
+const allOutEventPreview = register(
   "AllOutEventPreview",
   z.object({
     id: z.int().positive(),
@@ -311,6 +325,23 @@ register(
     end: dateTime,
     canceled: z.boolean(),
   }),
+);
+
+register(
+  "TempusServer",
+  z.object({
+    id: z.int().positive(),
+    name: z.string(),
+  }),
+);
+register(
+  "EventPreview",
+  z.discriminatedUnion("type", [
+    z.object({ type: z.literal("monthly"), event: monthlyEventPreview }),
+    z.object({ type: z.literal("lan"), event: lanEventPreview }),
+    z.object({ type: z.literal("all-out"), event: allOutEventPreview }),
+    z.object({ type: z.literal("tournament"), event: tournamentEventPreview }),
+  ]),
 );
 
 function allOutStage(maps: z.ZodType) {
