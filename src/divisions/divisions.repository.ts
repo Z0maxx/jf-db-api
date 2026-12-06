@@ -10,6 +10,10 @@ export const divisionsRepository = {
     return await ctx.divisions.findAll();
   },
 
+  async getAllDivisionsWithUsersAsync() {
+    return await ctx.divisions.findAll({ populate: ["userCollection"] });
+  },
+
   async divisionExistsAsync(name: string) {
     return (await ctx.divisions.findOne({ name })) !== null;
   },
