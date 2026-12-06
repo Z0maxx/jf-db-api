@@ -39,7 +39,7 @@ const division = register("Division", DivisionSchema);
 const divisionWithId = register(
   "DivisionWithId",
   DivisionSchema.extend({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
   }),
 );
 const divisionWithType = register(
@@ -59,9 +59,9 @@ const steamUser = register(
 const appUser = register(
   "AppUser",
   steamUser.extend({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     role: z.string(),
-    tempusId: z.number().int().positive().nullable(),
+    tempusId: z.int().positive().nullable(),
     tempusIdStatus: z.enum(Object.values(UserTempusIdStatus)),
     claims: z.array(z.string()),
     soldierDivision: division,
@@ -71,7 +71,7 @@ const appUser = register(
 register(
   "Participant",
   steamUser.extend({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     resigned: z.boolean(),
     soldierDivision: division,
     demomanDivision: division,
@@ -80,7 +80,7 @@ register(
 const lanParticipant = register(
   "LanParticipant",
   steamUser.extend({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     disqualified: z.boolean(),
     alias: z.string(),
     soldierDivision: division,
@@ -90,7 +90,7 @@ const lanParticipant = register(
 register(
   "MonthlyParticipant",
   steamUser.extend({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     resigned: z.boolean(),
     division,
   }),
@@ -98,14 +98,14 @@ register(
 const claim = register(
   "Claim",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     name: z.string(),
   }),
 );
 const monthlyMap = register(
   "MonthlyMap",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     name: z.string(),
     division,
   }),
@@ -113,7 +113,7 @@ const monthlyMap = register(
 const divisionMap = register(
   "DivisionMap",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     name: z.string(),
     division: divisionWithType,
   }),
@@ -159,7 +159,7 @@ register(
 register(
   "MonthlyEventPreview",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     type: z.enum(Object.values(MonthlyEventType)),
     description: z.string(),
     start: dateTime,
@@ -170,7 +170,7 @@ register(
 register(
   "MonthlyEventDetails",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     type: z.enum(Object.values(MonthlyEventType)),
     canceled: z.boolean(),
     description: z.string(),
@@ -182,7 +182,7 @@ register(
 register(
   "MonthlyLeaderboardItem",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     user: steamUser,
     pr: z.object({
       verified: z.boolean(),
@@ -208,7 +208,7 @@ register(
 register(
   "LanEventPreview",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     name: z.string(),
     start: dateTime,
     canceled: z.boolean(),
@@ -217,7 +217,7 @@ register(
 register(
   "LanEventDetails",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     name: z.string(),
     start: dateTime,
     end: dateTime.nullable(),
@@ -235,7 +235,7 @@ register(
 const tournamentParticipant = register(
   "TournamentParticipant",
   steamUser.extend({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     resigned: z.boolean(),
     alias: z.string(),
     soldierDivision: division,
@@ -245,14 +245,14 @@ const tournamentParticipant = register(
 const tournamentMap = register(
   "TournamentMap",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     name: z.string(),
   }),
 );
 register(
   "TournamentEventPreview",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     type: z.enum(Object.values(TournamentEventType)),
     description: z.string(),
     start: dateTime,
@@ -263,7 +263,7 @@ register(
 register(
   "TournamentEventDetails",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     type: z.enum(Object.values(TournamentEventType)),
     description: z.string(),
     start: dateTime,
@@ -274,14 +274,14 @@ register(
   }),
 );
 const tournamentMatchupParticipant = steamUser.extend({
-  id: z.number().int().positive(),
+  id: z.int().positive(),
   alias: z.string(),
 });
 const tournamentMatchup = register(
   "TournamentMatchup",
   z.object({
-    id: z.number().int().positive(),
-    orderIndex: z.number().int().nonnegative(),
+    id: z.int().positive(),
+    orderIndex: z.int().nonnegative(),
     winnerIndex: z.union([z.literal(0), z.literal(1)]).optional(),
     participants: z.tuple([
       tournamentMatchupParticipant.nullable(),
@@ -292,7 +292,7 @@ const tournamentMatchup = register(
 const tournamentBracket = register(
   "TournamentBracket",
   z.object({
-    bracketIndex: z.number().int().nonnegative(),
+    bracketIndex: z.int().nonnegative(),
     matchups: z.array(tournamentMatchup),
   }),
 );
@@ -306,7 +306,7 @@ register(
 register(
   "AllOutEventPreview",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     start: dateTime,
     end: dateTime,
     canceled: z.boolean(),
@@ -328,7 +328,7 @@ function allOutStage(maps: z.ZodType) {
 register(
   "AllOutEventDetails",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     canceled: z.boolean(),
     description: z.string(),
     stage1: allOutStage(timeLimitedDivisionMap),
@@ -339,7 +339,7 @@ register(
 register(
   "LeaderboardItem",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     user: steamUser,
     pr: personalRecord,
   }),
@@ -347,11 +347,11 @@ register(
 register(
   "LapLeaderboardItem",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     user: steamUser,
     pr: personalRecord,
     lap: z.object({
-      count: z.number().int(),
+      count: z.int(),
       lastTimestamp: dateTime,
     }),
   }),
@@ -359,7 +359,7 @@ register(
 register(
   "Role",
   z.object({
-    id: z.number().int().positive(),
+    id: z.int().positive(),
     name: z.string(),
     claims: z.array(claim),
   }),
@@ -375,7 +375,7 @@ register(
   "TempusIdVerificationResult",
   z.object({
     status: z.enum(Object.values(UserTempusIdStatus)),
-    tempusId: z.number().int().positive(),
+    tempusId: z.int().positive(),
   }),
 );
 register(

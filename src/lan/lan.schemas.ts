@@ -1,7 +1,7 @@
 import z from "zod";
 
 export const CreateLanParticipantSchema = z.object({
-  userId: z.number().positive(),
+  userId: z.int().positive(),
   alias: z.string().optional(),
 });
 

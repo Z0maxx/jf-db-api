@@ -3,7 +3,7 @@ import z from "zod";
 import { TournamentEventType } from "#/db-entities/TournamentEvent";
 
 export const CreateTournamentParticipantSchema = z.object({
-  userId: z.number().positive(),
+  userId: z.int().positive(),
   alias: z.string().max(30).optional(),
 });
 
@@ -19,12 +19,12 @@ export const SetTournamentMatchupsSchema = z.object({
   format: z.enum(["linear", "alternating"]),
   matchups: z.array(
     z.object({
-      participantIds: z.array(z.number().positive()).length(2),
+      participantIds: z.array(z.int().positive()).length(2),
     }),
   ),
 });
 
 export const SetTournamentMatchupWinnerSchema = z.object({
-  matchupId: z.number().positive(),
+  matchupId: z.int().positive(),
   winnerIndex: z.union([z.literal(0), z.literal(1)]),
 });

@@ -15,7 +15,7 @@ export const MonthlyTimeSubmissionSchema = z.object({
   details: z
     .object({
       timeSeconds: z.number().positive(),
-      tempusServerId: z.number().positive(),
+      tempusServerId: z.int().positive(),
     })
     .optional(),
 });
