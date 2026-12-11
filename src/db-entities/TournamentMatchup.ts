@@ -1,4 +1,4 @@
-import { BaseEntity, Collection, type Ref, defineEntity, p } from "@mikro-orm/core";
+import { BaseEntity, type Ref, defineEntity, p } from "@mikro-orm/core";
 
 import { TournamentEvent } from "./TournamentEvent";
 import { TournamentParticipant } from "./TournamentParticipant";
