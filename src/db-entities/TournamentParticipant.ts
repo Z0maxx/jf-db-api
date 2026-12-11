@@ -1,4 +1,4 @@
-import { BaseEntity, Collection, type Opt, type Ref, defineEntity, p } from "@mikro-orm/core";
+import { BaseEntity, type Opt, type Ref, defineEntity, p } from "@mikro-orm/core";
 
 import { TournamentEvent } from "./TournamentEvent";
 import { User } from "./User";
@@ -20,7 +20,7 @@ export const TournamentParticipantSchema = defineEntity({
     id: p.integer().primary(),
     resigned: p.boolean(),
     disqualified: p.boolean(),
-    alias: p.string().length(30).defaultRaw(""),
+    alias: p.string().length(30).defaultRaw(`""`),
     user: () =>
       p
         .manyToOne(User)
