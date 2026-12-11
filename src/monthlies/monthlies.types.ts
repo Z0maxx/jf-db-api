@@ -6,7 +6,9 @@ import { DivisionDto } from "#/divisions/divisions.types";
 import { SteamUser } from "#/steam/steam.types";
 import { DivisionMapDto } from "#/types";
 
-import { CreateMonthlyEventSchema } from "./monthlies.schemas";
+import { CreateMonthlyEventSchema, CreateMonthlyPrizeSchema } from "./monthlies.schemas";
+
+export type CreateMonthlyPrize = z.infer<typeof CreateMonthlyPrizeSchema>;
 
 export type CreateMonthlyEventDto = z.infer<typeof CreateMonthlyEventSchema>;
 
@@ -25,6 +27,10 @@ export type MonthlyEventDetailsDto = {
   start: Date;
   end: Date;
   maps: DivisionMapDto[];
+  prizes: {
+    division: DivisionDto;
+    keyAmounts: number[];
+  }[];
 };
 
 export type MonthlyParticipantDto = SteamUser & {

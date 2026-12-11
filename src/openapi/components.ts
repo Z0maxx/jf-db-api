@@ -110,6 +110,13 @@ const monthlyMap = register(
     division,
   }),
 );
+const monthlyPrize = register(
+  "MonthlyPrize",
+  z.object({
+    division,
+    keyAmounts: z.array(z.int().positive()),
+  }),
+);
 const divisionMap = register(
   "DivisionMap",
   z.object({
@@ -191,6 +198,7 @@ register(
     start: dateTime,
     end: dateTime,
     maps: z.array(monthlyMap),
+    prizes: z.array(monthlyPrize),
   }),
 );
 register(

@@ -3,6 +3,7 @@ import { BaseEntity, Collection, type Opt, defineEntity, p } from "@mikro-orm/co
 import { MonthlyLeaderboardSubmission } from "./MonthlyLeaderboardSubmission";
 import { MonthlyMap } from "./MonthlyMap";
 import { MonthlyParticipant } from "./MonthlyParticipant";
+import { MonthlyPrize } from "./MonthlyPrize";
 
 export class MonthlyEvent extends BaseEntity {
   id!: number;
@@ -14,6 +15,7 @@ export class MonthlyEvent extends BaseEntity {
   monthlyLeaderboardSubmissionCollection = new Collection<MonthlyLeaderboardSubmission>(this);
   monthlyMapCollection = new Collection<MonthlyMap>(this);
   monthlyParticipantCollection = new Collection<MonthlyParticipant>(this);
+  monthlyPrizeCollection = new Collection<MonthlyPrize>(this);
 }
 
 export const MonthlyEventType = {
@@ -36,5 +38,6 @@ export const MonthlyEventSchema = defineEntity({
       p.oneToMany(MonthlyLeaderboardSubmission).mappedBy("event"),
     monthlyMapCollection: () => p.oneToMany(MonthlyMap).mappedBy("event"),
     monthlyParticipantCollection: () => p.oneToMany(MonthlyParticipant).mappedBy("event"),
+    monthlyPrizeCollection: () => p.oneToMany(MonthlyPrize).mappedBy("event"),
   },
 });
