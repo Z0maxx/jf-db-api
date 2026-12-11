@@ -1,7 +1,6 @@
+import { Loaded } from "@mikro-orm/core";
 import crypto from "node:crypto";
 import { Worker } from "node:worker_threads";
-
-import { Loaded } from "@mikro-orm/core";
 
 import { Division } from "#/db-entities/Division";
 import { MonthlyEvent } from "#/db-entities/MonthlyEvent";
