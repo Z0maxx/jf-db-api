@@ -18,6 +18,7 @@ import { MonthlyLeaderboardItem } from "./db-entities/MonthlyLeaderboardItem";
 import { MonthlyLeaderboardSubmission } from "./db-entities/MonthlyLeaderboardSubmission";
 import { MonthlyMap } from "./db-entities/MonthlyMap";
 import { MonthlyParticipant } from "./db-entities/MonthlyParticipant";
+import { MonthlyPrize } from "./db-entities/MonthlyPrize";
 import { Role } from "./db-entities/Role";
 import { TournamentEvent } from "./db-entities/TournamentEvent";
 import { TournamentMap } from "./db-entities/TournamentMap";
@@ -70,6 +71,7 @@ export const ctx = {
       maps: this.em.getRepository(MonthlyMap),
       leaderboard: this.em.getRepository(MonthlyLeaderboardItem),
       leaderboardSubmissions: this.em.getRepository(MonthlyLeaderboardSubmission),
+      prizes: this.em.getRepository(MonthlyPrize),
     };
   },
   get tournaments() {

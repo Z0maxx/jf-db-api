@@ -7,6 +7,7 @@ import { AllOutStage3Map } from "./AllOutStage3Map";
 import { BountyPrize } from "./BountyPrize";
 import { MonthlyMap } from "./MonthlyMap";
 import { MonthlyParticipant } from "./MonthlyParticipant";
+import { MonthlyPrize } from "./MonthlyPrize";
 import { User } from "./User";
 
 export class Division extends BaseEntity {
@@ -21,6 +22,7 @@ export class Division extends BaseEntity {
   bountyPrizeCollection = new Collection<BountyPrize>(this);
   monthlyMapCollection = new Collection<MonthlyMap>(this);
   monthlyParticipantCollection = new Collection<MonthlyParticipant>(this);
+  monthlyPrizeCollection = new Collection<MonthlyPrize>(this);
   userCollection = new Collection<User>(this);
 }
 
@@ -50,6 +52,7 @@ export const DivisionSchema = defineEntity({
     bountyPrizeCollection: () => p.oneToMany(BountyPrize).mappedBy("division"),
     monthlyMapCollection: () => p.oneToMany(MonthlyMap).mappedBy("division"),
     monthlyParticipantCollection: () => p.oneToMany(MonthlyParticipant).mappedBy("division"),
+    monthlyPrizeCollection: () => p.oneToMany(MonthlyPrize).mappedBy("division"),
     userCollection: () => p.manyToMany(User).mappedBy("divisionCollection"),
   },
 });

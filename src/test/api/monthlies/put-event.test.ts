@@ -9,6 +9,7 @@ import { DivisionsNotFoundError } from "#/divisions/divisions.errors";
 import { EventNotFoundError } from "#/errors";
 import { getAppError } from "#/middlewares/error-handler.middleware";
 import { monthlyDivisionSingleMapValidator } from "#/monthlies/validators/monthly-division-single-map.validator";
+import { monthlyDivisionSinglePrizeListValidator } from "#/monthlies/validators/monthly-division-single-prize-list.validator";
 import { monthlyDivisionTypeValidator } from "#/monthlies/validators/monthly-division-type.validator";
 import { monthlyScheduleValidator } from "#/monthlies/validators/monthly-schedule.validator";
 import { monthlyUpdatedDateValidator } from "#/monthlies/validators/monthly-updated-date.validator";
@@ -37,7 +38,7 @@ describe("PUT /monthlies/events/:eventId", () => {
     await teardownApiTestSuiteAsync(entities);
   });
 
-  it("updates event and its maps", async () => {
+  it("updates event, its maps and prizes", async () => {
     const originalEvent = await ctx.monthlies.events.upsert({
       type: MonthlyEventType.SOLDIER,
       description: "description",
@@ -50,6 +51,12 @@ describe("PUT /monthlies/events/:eventId", () => {
       division: testSoldierDivision,
       event: originalEvent,
     });
+    await ctx.monthlies.prizes.upsert({
+      placement: 1,
+      keyAmount: 10,
+      division: testSoldierDivision,
+      event: originalEvent,
+    });
     const event = {
       type: MonthlyEventType.DEMOMAN,
       description: "updated description",
@@ -58,6 +65,12 @@ describe("PUT /monthlies/events/:eventId", () => {
       maps: [
         {
           name: "map to create",
+          divisionId: testDemomanDivision.id,
+        },
+      ],
+      prizes: [
+        {
+          keyAmounts: [5],
           divisionId: testDemomanDivision.id,
         },
       ],
@@ -78,6 +91,13 @@ describe("PUT /monthlies/events/:eventId", () => {
     assert.lengthOf(updatedMaps, 1);
     assert.containsSubset(updatedMaps[0].serialize(), {
       name: event.maps[0].name,
+      division: testDemomanDivision.id,
+    });
+    const updatedPrizes = await ctx.monthlies.prizes.find({ event: originalEvent });
+    assert.lengthOf(updatedPrizes, 1);
+    assert.containSubset(updatedPrizes[0].serialize(), {
+      placement: 1,
+      keyAmount: 5,
       division: testDemomanDivision.id,
     });
   });
@@ -116,6 +136,7 @@ describe("PUT /monthlies/events/:eventId", () => {
           divisionId: otherDivision.id,
         },
       ],
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -142,6 +163,7 @@ describe("PUT /monthlies/events/:eventId", () => {
       start: new Date(`${tomorrow} 16:00`),
       end: new Date(`${tomorrow} 10:00`),
       maps: [],
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -169,6 +191,7 @@ describe("PUT /monthlies/events/:eventId", () => {
       start: new Date(`${yesterday} 11:00`),
       end: new Date(`${yesterday} 16:00`),
       maps: [],
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -203,6 +226,7 @@ describe("PUT /monthlies/events/:eventId", () => {
           divisionId: testSoldierDivision.id,
         },
       ],
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -211,6 +235,41 @@ describe("PUT /monthlies/events/:eventId", () => {
     assert.deepStrictEqual(res.body, {
       errorCode: "ValidationError",
       errorMessages: monthlyDivisionSingleMapValidator.getMessages([testSoldierDivision.id]),
+    });
+  });
+
+  it("returns validation error when there are multiple prize lists for a division", async () => {
+    const originalEvent = await ctx.monthlies.events.upsert({
+      type: MonthlyEventType.SOLDIER,
+      description: "description",
+      start: new Date("2030-01-01 10:00"),
+      end: new Date("2030-01-01 16:00"),
+    });
+    entities.push(originalEvent);
+    const event = {
+      type: MonthlyEventType.SOLDIER,
+      description: "description",
+      start: new Date("2030-01-01 10:00"),
+      end: new Date("2030-01-01 16:00"),
+      maps: [],
+      prizes: [
+        {
+          keyAmounts: [],
+          divisionId: testSoldierDivision.id,
+        },
+        {
+          keyAmounts: [],
+          divisionId: testSoldierDivision.id,
+        },
+      ],
+    };
+
+    const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
+
+    assert.equal(res.status, 400);
+    assert.deepStrictEqual(res.body, {
+      errorCode: "ValidationError",
+      errorMessages: monthlyDivisionSinglePrizeListValidator.getMessages([testSoldierDivision.id]),
     });
   });
 
@@ -233,6 +292,38 @@ describe("PUT /monthlies/events/:eventId", () => {
           divisionId: testDemomanDivision.id,
         },
       ],
+      prizes: [],
+    };
+
+    const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
+
+    assert.equal(res.status, 400);
+    assert.deepStrictEqual(res.body, {
+      errorCode: "ValidationError",
+      errorMessages: monthlyDivisionTypeValidator.getMessages([testDemomanDivision.id]),
+    });
+  });
+
+  it("returns validation error when a prize division's type does not match event's type", async () => {
+    const originalEvent = await ctx.monthlies.events.upsert({
+      type: MonthlyEventType.SOLDIER,
+      description: "description",
+      start: new Date("2030-01-01 10:00"),
+      end: new Date("2030-01-01 16:00"),
+    });
+    entities.push(originalEvent);
+    const event = {
+      type: MonthlyEventType.SOLDIER,
+      description: "description",
+      start: new Date("2030-01-01 10:00"),
+      end: new Date("2030-01-01 16:00"),
+      maps: [],
+      prizes: [
+        {
+          keyAmounts: [],
+          divisionId: testDemomanDivision.id,
+        },
+      ],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -250,7 +341,7 @@ describe("PUT /monthlies/events/:eventId", () => {
     assert.equal(res.status, 400);
   });
 
-  it("returns divisions not found error when division doesn't exist", async () => {
+  it("returns divisions not found error when map divisions don't exist", async () => {
     const originalEvent = await ctx.monthlies.events.upsert({
       type: MonthlyEventType.SOLDIER,
       description: "description",
@@ -269,6 +360,35 @@ describe("PUT /monthlies/events/:eventId", () => {
           divisionId: 200_000,
         },
       ],
+      prizes: [],
+    };
+
+    const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
+
+    assert.equal(res.status, 404);
+    assert.deepStrictEqual(res.body, getAppError(new DivisionsNotFoundError([200_000])));
+  });
+
+  it("returns divisions not found error when prize divisions don't exist", async () => {
+    const originalEvent = await ctx.monthlies.events.upsert({
+      type: MonthlyEventType.SOLDIER,
+      description: "description",
+      start: new Date("2030-01-01 10:00"),
+      end: new Date("2030-01-01 16:00"),
+    });
+    entities.push(originalEvent);
+    const event = {
+      type: MonthlyEventType.SOLDIER,
+      description: "description",
+      start: new Date("2030-01-01 10:00"),
+      end: new Date("2030-01-01 16:00"),
+      maps: [],
+      prizes: [
+        {
+          keyAmounts: [],
+          divisionId: 200_000,
+        },
+      ],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -284,6 +404,7 @@ describe("PUT /monthlies/events/:eventId", () => {
       start: new Date("2030-01-01 10:00"),
       end: new Date("2030-01-01 16:00"),
       maps: [],
+      prizes: [],
     };
 
     const res = await loginAs(testHeadAdmin, request(200_000, event));

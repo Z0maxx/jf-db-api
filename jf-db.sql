@@ -410,6 +410,29 @@ CREATE TABLE monthly_leaderboard_submission (
     UNIQUE (event_id, leaderboard_item_id)
 );
 
+CREATE TABLE monthly_prize (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  key_amount INT UNSIGNED NOT NULL,
+  placement INT UNSIGNED NOT NULL,
+  division_id INT UNSIGNED NOT NULL,
+  event_id INT UNSIGNED NOT NULL,
+  CONSTRAINT fk_monthly_prize_divison_id
+    FOREIGN KEY (division_id)
+    REFERENCES division(id),
+  CONSTRAINT fk_monthly_prize_event_id
+    FOREIGN KEY (event_id)
+    REFERENCES monthly_event(id)
+    ON DELETE CASCADE,
+  CONSTRAINT unq_monthly_prize
+    UNIQUE (event_id, division_id, placement),
+  CONSTRAINT chk_monthly_prize_keys
+    CHECK (key_amount > 0),
+  CONSTRAINT chk_monthly_prize_placement
+    CHECK (placement > 0)
+);
+
+ALTER TABLE monthly_prize ADD INDEX idx_monthly_prize (event_id);
+
 CREATE TABLE tournament_event (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   canceled BOOLEAN NOT NULL DEFAULT 0,

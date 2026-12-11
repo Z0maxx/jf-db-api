@@ -3,6 +3,7 @@ import { MonthlyEvent, MonthlyEventType } from "#/db-entities/MonthlyEvent";
 import { MonthlyLeaderboardItem } from "#/db-entities/MonthlyLeaderboardItem";
 import { MonthlyMap } from "#/db-entities/MonthlyMap";
 import { MonthlyParticipant } from "#/db-entities/MonthlyParticipant";
+import { MonthlyPrize } from "#/db-entities/MonthlyPrize";
 
 import { testSoldierDivision, testUser1, testUser2 } from "../test-entities";
 
@@ -12,6 +13,8 @@ export let testMonthlyParticipant1: MonthlyParticipant;
 export let testMonthlyParticipant2: MonthlyParticipant;
 export let testMonthlyLeaderboardItem1: MonthlyLeaderboardItem;
 export let testMonthlyLeaderboardItem2: MonthlyLeaderboardItem;
+export let testMonthlyPrize1: MonthlyPrize;
+export let testMonthlyPrize2: MonthlyPrize;
 
 export async function createMonthlyTestEntitiesAsync() {
   testMonthlyEvent = await ctx.monthlies.events.upsert({
@@ -29,6 +32,23 @@ export async function createMonthlyTestEntitiesAsync() {
     division: testSoldierDivision,
     event: testMonthlyEvent,
   });
+
+  [testMonthlyPrize1, testMonthlyPrize2] = await ctx.monthlies.prizes.upsertMany([
+    {
+      id: 100_001,
+      placement: 1,
+      keyAmount: 5,
+      division: testSoldierDivision,
+      event: testMonthlyEvent
+    },
+    {
+      id: 100_002,
+      placement: 2,
+      keyAmount: 3,
+      division: testSoldierDivision,
+      event: testMonthlyEvent
+    }
+  ]);
 
   [testMonthlyParticipant1, testMonthlyParticipant2] = await ctx.monthlies.participants.upsertMany([
     {

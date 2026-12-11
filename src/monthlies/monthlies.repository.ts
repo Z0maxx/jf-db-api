@@ -11,7 +11,7 @@ import { User } from "#/db-entities/User";
 import { setDivisionMapsAsync } from "#/helpers/division-map.helper";
 import { CreateDivisionMapDto, Registration } from "#/types";
 
-import { CreateMonthlyEventDto } from "./monthlies.types";
+import { CreateMonthlyEventDto, CreateMonthlyPrize } from "./monthlies.types";
 
 export const monthliesRepository = {
   async getAllEventsAsync() {
@@ -21,7 +21,10 @@ export const monthliesRepository = {
   async getEventByIdAsync(eventId: number) {
     return await ctx.monthlies.events.findOne(
       { id: eventId },
-      { populate: ["monthlyMapCollection.division"] },
+      {
+        populate: ["monthlyMapCollection.division", "monthlyPrizeCollection.division"],
+        orderBy: { monthlyPrizeCollection: { placement: "ASC" } },
+      },
     );
   },
 
@@ -101,6 +104,7 @@ export const monthliesRepository = {
   async createEventAsync(event: CreateMonthlyEventDto) {
     const createdEvent = ctx.monthlies.events.create(transformToDbMonthlyEvent(event));
     await setMapsAsync(createdEvent, event.maps);
+    await setPrizesAsync(createdEvent, event.prizes);
     await ctx.saveAsync();
     return createdEvent.id;
   },
@@ -108,6 +112,7 @@ export const monthliesRepository = {
   async updateEventAsync(originalEvent: MonthlyEvent, event: CreateMonthlyEventDto) {
     wrap(originalEvent).assign(transformToDbMonthlyEvent(event));
     await setMapsAsync(originalEvent, event.maps);
+    await setPrizesAsync(originalEvent, event.prizes);
     await updateEventParticipantsAsync(originalEvent);
     await ctx.saveAsync();
   },
@@ -253,6 +258,21 @@ async function setMapsAsync(event: MonthlyEvent, maps: CreateDivisionMapDto[]) {
   });
 
   await setDivisionMapsAsync(ctx.monthlies.maps, event, maps, transformFn, transformFn);
+}
+
+async function setPrizesAsync(event: MonthlyEvent, prizes: CreateMonthlyPrize[]) {
+  const existing = await ctx.monthlies.prizes.find({ event });
+  existing.forEach((e) => ctx.em.remove(e));
+  prizes.forEach((p) =>
+    p.keyAmounts.forEach((keyAmount, idx) =>
+      ctx.monthlies.prizes.create({
+        keyAmount,
+        placement: idx + 1,
+        division: p.divisionId,
+        event,
+      }),
+    ),
+  );
 }
 
 async function updateEventParticipantsAsync(event: MonthlyEvent) {

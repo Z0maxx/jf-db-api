@@ -7,7 +7,7 @@ import { getAppError } from "#/middlewares/error-handler.middleware";
 
 import { testSoldierDivision } from "../test-entities";
 import { setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
-import { testMonthlyEvent, testMonthlyMap } from "./monthly-test-entities";
+import { testMonthlyEvent, testMonthlyMap, testMonthlyPrize1, testMonthlyPrize2 } from "./monthly-test-entities";
 
 function request(eventId: number) {
   return supertest(app).get(`/monthlies/events/${eventId}`);
@@ -43,6 +43,18 @@ describe("GET /monthlies/events/:eventId", () => {
           },
         },
       ],
+      prizes: [
+        {
+          division: {
+            name: testSoldierDivision.name,
+            color: testSoldierDivision.color
+          },
+          keyAmounts: [
+            testMonthlyPrize1.keyAmount,
+            testMonthlyPrize2.keyAmount
+          ]
+        }
+      ]
     });
   });
 

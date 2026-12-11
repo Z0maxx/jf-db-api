@@ -1,8 +1,11 @@
 import crypto from "node:crypto";
 import { Worker } from "node:worker_threads";
 
+import { Loaded } from "@mikro-orm/core";
+
 import { Division } from "#/db-entities/Division";
 import { MonthlyEvent } from "#/db-entities/MonthlyEvent";
+import { MonthlyPrize } from "#/db-entities/MonthlyPrize";
 import { DivisionsNotFoundError } from "#/divisions/divisions.errors";
 import { divisionsRepository } from "#/divisions/divisions.repository";
 import { envConfig } from "#/env-config";
@@ -41,6 +44,7 @@ import {
 import { submissionVerificationWorkerFileName } from "./submission-verification.worker";
 import { monthlyCreatedDateValidator } from "./validators/monthly-created-date.validator";
 import { monthlyDivisionSingleMapValidator } from "./validators/monthly-division-single-map.validator";
+import { monthlyDivisionSinglePrizeListValidator } from "./validators/monthly-division-single-prize-list.validator";
 import { monthlyDivisionTypeValidator } from "./validators/monthly-division-type.validator";
 import { monthlyScheduleValidator } from "./validators/monthly-schedule.validator";
 import { monthlyUpdatedDateValidator } from "./validators/monthly-updated-date.validator";
@@ -88,6 +92,7 @@ export const monthliesService = {
           color: division.$.color,
         },
       })),
+      prizes: getPrizeDtos(event.monthlyPrizeCollection.$.getItems()),
     };
   },
 
@@ -171,6 +176,7 @@ export const monthliesService = {
         monthlyCreatedDateValidator,
         monthlyScheduleValidator,
         monthlyDivisionTypeValidator,
+        monthlyDivisionSinglePrizeListValidator,
       ],
       event,
       divisions,
@@ -189,6 +195,7 @@ export const monthliesService = {
         monthlyUpdatedDateValidator,
         monthlyScheduleValidator,
         monthlyDivisionTypeValidator,
+        monthlyDivisionSinglePrizeListValidator,
       ],
       event,
       divisions,
@@ -316,7 +323,10 @@ async function getParticipantAsync(registration: Registration) {
 }
 
 async function getDivisionsAsync(event: CreateMonthlyEventDto) {
-  const divisionIds = Array.from(new Set(event.maps.map((m) => m.divisionId)));
+  const divisionIds = Array.from(
+    new Set([...event.maps.map((m) => m.divisionId), ...event.prizes.map((p) => p.divisionId)]),
+  );
+
   const exisitingDivisions = await divisionsRepository.getDivisionsByIdsAsync(divisionIds);
   if (exisitingDivisions.length !== divisionIds.length) {
     throw new DivisionsNotFoundError(
@@ -352,6 +362,17 @@ async function getLeaderboardItemAsync(itemId: number) {
   }
 
   return item;
+}
+
+function getPrizeDtos(prizes: Loaded<MonthlyPrize, "division">[]) {
+  const groups = Object.groupBy(prizes, (prize) => prize.division.id);
+  return Object.values(groups).map((group) => ({
+    keyAmounts: group!.sort((a, b) => a.placement - b.placement).map(({ keyAmount }) => keyAmount),
+    division: {
+      name: group![0].division.$.name,
+      color: group![0].division.$.color,
+    },
+  }));
 }
 
 async function checkMapExistsAsync(mapId: number) {
