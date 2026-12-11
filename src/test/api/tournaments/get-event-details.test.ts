@@ -11,6 +11,8 @@ import {
   testTournamentEvent,
   testTournamentMap,
   testTournamentParticipant,
+  testTournamentPrize1,
+  testTournamentPrize2,
 } from "./tournament-test-entities";
 
 function request(eventId: number) {
@@ -53,6 +55,16 @@ describe("GET /tournaments/events/:eventId", () => {
           },
         },
       ],
+      prizes: [
+        {
+          amount: testTournamentPrize1.amount,
+          unit: testTournamentPrize1.unit
+        },
+        {
+          amount: testTournamentPrize2.amount,
+          unit: testTournamentPrize2.unit
+        }
+      ]
     });
     assert.hasAnyKeys(res.body.participants[0], ["name", "avatar"]);
   });

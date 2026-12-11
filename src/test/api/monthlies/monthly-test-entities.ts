@@ -39,15 +39,15 @@ export async function createMonthlyTestEntitiesAsync() {
       placement: 1,
       keyAmount: 5,
       division: testSoldierDivision,
-      event: testMonthlyEvent
+      event: testMonthlyEvent,
     },
     {
       id: 100_002,
       placement: 2,
       keyAmount: 3,
       division: testSoldierDivision,
-      event: testMonthlyEvent
-    }
+      event: testMonthlyEvent,
+    },
   ]);
 
   [testMonthlyParticipant1, testMonthlyParticipant2] = await ctx.monthlies.participants.upsertMany([
