@@ -27,7 +27,6 @@ describe("GET /tournaments/events", () => {
       {
         id: testTournamentEvent.id,
         type: testTournamentEvent.type,
-        description: testTournamentEvent.description,
         start: testTournamentEvent.start.toISOString(),
         end: testTournamentEvent.end?.toISOString(),
         canceled: testTournamentEvent.canceled,
