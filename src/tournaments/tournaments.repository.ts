@@ -11,6 +11,7 @@ import {
   CreateTournamentParticipantDto,
   LoadedTournamentMatchup,
   SetTournamentMatchupsDto,
+  TournamentPrizeDto,
 } from "./tournaments.types";
 
 export const tournamentsRepository = {
@@ -25,7 +26,9 @@ export const tournamentsRepository = {
         populate: [
           "tournamentMapCollection",
           "tournamentParticipantCollection.user.divisionCollection",
+          "tournamentPrizeCollection",
         ],
+        orderBy: { tournamentPrizeCollection: { placement: "ASC" } },
       },
     );
   },
@@ -68,6 +71,7 @@ export const tournamentsRepository = {
   async createEventAsync(event: CreateTournamentEventDto) {
     const createdEvent = ctx.tournaments.events.create(transformToDbTournamentEvent(event));
     await setMapsAsync(createdEvent, event.maps);
+    await setPrizesAsync(createdEvent, event.prizes);
     await setParticipantsAsync(createdEvent, event.participants);
     await ctx.saveAsync();
     return createdEvent.id;
@@ -76,6 +80,7 @@ export const tournamentsRepository = {
   async updateEventAsync(originalEvent: TournamentEvent, event: CreateTournamentEventDto) {
     wrap(originalEvent).assign(transformToDbTournamentEvent(event));
     await setMapsAsync(originalEvent, event.maps);
+    await setPrizesAsync(originalEvent, event.prizes);
     await setParticipantsAsync(originalEvent, event.participants);
     await ctx.saveAsync();
   },
@@ -148,6 +153,19 @@ async function setMapsAsync(event: TournamentEvent, maps: string[]) {
   [...mapNames]
     .filter((n) => !existingNames.has(n))
     .forEach((name) => ctx.tournaments.maps.create({ name, event }));
+}
+
+async function setPrizesAsync(event: TournamentEvent, prizes: TournamentPrizeDto[]) {
+  const existing = await ctx.tournaments.prizes.find({ event });
+  existing.forEach((e) => ctx.em.remove(e));
+  prizes.forEach(({ amount, unit }, idx) =>
+    ctx.tournaments.prizes.create({
+      placement: idx + 1,
+      amount,
+      unit,
+      event,
+    }),
+  );
 }
 
 async function setParticipantsAsync(

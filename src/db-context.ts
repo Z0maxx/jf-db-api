@@ -24,6 +24,7 @@ import { TournamentEvent } from "./db-entities/TournamentEvent";
 import { TournamentMap } from "./db-entities/TournamentMap";
 import { TournamentMatchup } from "./db-entities/TournamentMatchup";
 import { TournamentParticipant } from "./db-entities/TournamentParticipant";
+import { TournamentPrize } from "./db-entities/TournamentPrize";
 import { User } from "./db-entities/User";
 import mikroOrmConfig from "./mikro-orm.config";
 
@@ -80,6 +81,7 @@ export const ctx = {
       participants: this.em.getRepository(TournamentParticipant),
       maps: this.em.getRepository(TournamentMap),
       matchups: this.em.getRepository(TournamentMatchup),
+      prizes: this.em.getRepository(TournamentPrize),
     };
   },
   async saveAsync() {

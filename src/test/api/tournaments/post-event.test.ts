@@ -15,6 +15,7 @@ import { UsersNotFoundError } from "#/users/users.errors";
 
 import { testHeadAdmin, testUser1, testUser2 } from "../test-entities";
 import { loginAs, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
+import { TournamentPrizeUnit } from "#/db-entities/TournamentPrize";
 
 function request(event?: object) {
   const req = supertest(app).post("/tournaments/events");
@@ -32,13 +33,27 @@ describe("POST /tournaments/events", () => {
     await teardownApiTestSuiteAsync(entities);
   });
 
-  it("creates event with maps and participants", async () => {
+  it("creates event with maps, participants and prizes", async () => {
     const event = {
       type: "soldier",
       description: "description",
       start: new Date(`${tomorrow} 10:00`),
       maps: ["map to create"],
       participants: [{ userId: testUser1.id, alias: "user 1" }],
+      prizes: [
+        {
+          amount: 7,
+          unit: TournamentPrizeUnit.USD,
+        },
+        {
+          amount: 4,
+          unit: TournamentPrizeUnit.USD,
+        },
+        {
+          amount: 1,
+          unit: TournamentPrizeUnit.KEY,
+        }
+      ]
     };
 
     const res = await loginAs(testHeadAdmin, request(event));
@@ -64,6 +79,25 @@ describe("POST /tournaments/events", () => {
       user: testUser1.id,
       alias: event.participants[0].alias,
     });
+    const createdPrizes = await ctx.tournaments.prizes.find({ event: createdEvent })
+    assert.lengthOf(createdPrizes, 3)
+    assert.containSubset(createdPrizes.map(p => p.serialize()), [
+      {
+        placement: 1,
+        amount: 7,
+        unit: TournamentPrizeUnit.USD,
+      },
+      {
+        placement: 2,
+        amount: 4,
+        unit: TournamentPrizeUnit.USD,
+      },
+      {
+        placement: 3,
+        amount: 1,
+        unit: TournamentPrizeUnit.KEY,
+      }
+    ])
   });
 
   it("returns validation error when start time is in the past", async () => {
@@ -73,6 +107,7 @@ describe("POST /tournaments/events", () => {
       start: new Date(`${yesterday} 10:00`),
       maps: [],
       participants: [],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(event));
@@ -91,6 +126,7 @@ describe("POST /tournaments/events", () => {
       start: new Date(`${tomorrow} 10:00`),
       maps: ["duplicate map", "duplicate map"],
       participants: [],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(event));
@@ -109,6 +145,7 @@ describe("POST /tournaments/events", () => {
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
       participants: [{ userId: testUser1.id }, { userId: testUser1.id }],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(event));
@@ -130,6 +167,7 @@ describe("POST /tournaments/events", () => {
         { userId: testUser1.id, alias: "duplicate alias" },
         { userId: testUser2.id, alias: "duplicate alias" },
       ],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(event));
@@ -152,6 +190,7 @@ describe("POST /tournaments/events", () => {
         { userId: testUser2.id },
         { userId: testHeadAdmin.id },
       ],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(event));
@@ -176,6 +215,7 @@ describe("POST /tournaments/events", () => {
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
       participants: [{ userId: 200_000 }],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(event));

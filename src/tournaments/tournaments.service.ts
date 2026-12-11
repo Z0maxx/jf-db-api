@@ -63,6 +63,10 @@ export const tournamentsService = {
         ...getUserDivisionDtos(p.user.$),
         ...steamUsers.get(p.user.$.steam64Id)!,
       })),
+      prizes: event.tournamentPrizeCollection.$.map(({ amount, unit }) => ({
+        amount,
+        unit,
+      })),
     };
   },
 

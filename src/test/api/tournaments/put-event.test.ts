@@ -16,6 +16,7 @@ import { tournamentUpdatedDateValidator } from "#/tournaments/validators/tournam
 import { testHeadAdmin, testUser1, testUser2 } from "../test-entities";
 import { loginAs, setupApiTestSuiteAsync, teardownApiTestSuiteAsync } from "../util";
 import { testTournamentEvent } from "./tournament-test-entities";
+import { TournamentPrizeUnit } from "#/db-entities/TournamentPrize";
 
 function request(eventId: number, event?: object) {
   const req = supertest(app).put(`/tournaments/events/${eventId}`);
@@ -33,7 +34,7 @@ describe("PUT /tournaments/events/:eventId", () => {
     await teardownApiTestSuiteAsync(entities);
   });
 
-  it("updates event, its maps and participants", async () => {
+  it("updates event, its maps, participants and prizes", async () => {
     const originalEvent = await ctx.tournaments.events.upsert({
       type: "soldier",
       description: "description",
@@ -56,6 +57,12 @@ describe("PUT /tournaments/events/:eventId", () => {
         alias: "alias to update",
       },
     ]);
+    await ctx.tournaments.prizes.upsert({
+      placement: 1,
+      amount: 3,
+      unit: TournamentPrizeUnit.KEY,
+      event: originalEvent
+    })
 
     const event = {
       type: "demoman",
@@ -72,6 +79,10 @@ describe("PUT /tournaments/events/:eventId", () => {
           alias: "participant to create",
         },
       ],
+      prizes: [{
+        amount: 5,
+        unit: TournamentPrizeUnit.KEY
+      }],
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -85,12 +96,10 @@ describe("PUT /tournaments/events/:eventId", () => {
       description: event.description,
       start: event.start,
     });
-    const updatedMaps = await ctx.tournaments.maps.find({ event: originalEvent.id });
+    const updatedMaps = await ctx.tournaments.maps.find({ event: originalEvent });
     assert.lengthOf(updatedMaps, 1);
     assert.equal(updatedMaps[0].name, event.maps[0]);
-    const updatedParticipants = await ctx.tournaments.participants.find({
-      event: originalEvent.id,
-    });
+    const updatedParticipants = await ctx.tournaments.participants.find({ event: originalEvent });
     assert.lengthOf(updatedParticipants, 2);
     assert.containsSubset(
       updatedParticipants.map((p) => p.serialize()),
@@ -105,6 +114,13 @@ describe("PUT /tournaments/events/:eventId", () => {
         },
       ],
     );
+    const updatedPrizes = await ctx.tournaments.prizes.find({ event: originalEvent })
+    assert.lengthOf(updatedPrizes, 1)
+    assert.containSubset(updatedPrizes[0].serialize(), {
+      placement: 1,
+      amount: event.prizes[0].amount,
+      unit: event.prizes[0].unit
+    })
   });
 
   it("returns bad request when body is incorrect", async () => {
@@ -126,6 +142,7 @@ describe("PUT /tournaments/events/:eventId", () => {
       start: new Date(`${yesterday} 10:00`),
       maps: [],
       participants: [],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -150,6 +167,7 @@ describe("PUT /tournaments/events/:eventId", () => {
       start: new Date(`${tomorrow} 10:00`),
       maps: ["duplicate map", "duplicate map"],
       participants: [],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -174,6 +192,7 @@ describe("PUT /tournaments/events/:eventId", () => {
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
       participants: [{ userId: testUser1.id }, { userId: testUser1.id }],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -201,6 +220,7 @@ describe("PUT /tournaments/events/:eventId", () => {
         { userId: testUser1.id, alias: "duplicate alias" },
         { userId: testUser2.id, alias: "duplicate alias" },
       ],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -228,6 +248,7 @@ describe("PUT /tournaments/events/:eventId", () => {
         { userId: testUser2.id },
         { userId: testHeadAdmin.id },
       ],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(originalEvent.id, event));
@@ -246,6 +267,7 @@ describe("PUT /tournaments/events/:eventId", () => {
       start: new Date(`${tomorrow} 10:00`),
       maps: [],
       participants: [],
+      prizes: []
     };
 
     const res = await loginAs(testHeadAdmin, request(200_000, event));

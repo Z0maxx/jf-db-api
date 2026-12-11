@@ -12,11 +12,14 @@ import {
   CreateTournamentParticipantSchema,
   SetTournamentMatchupsSchema,
   SetTournamentMatchupWinnerSchema,
+  TournamentPrizeSchema,
 } from "./tournaments.schemas";
 
 export type CreateTournamentParticipantDto = z.infer<typeof CreateTournamentParticipantSchema>;
 
 export type CreateTournamentEventDto = z.infer<typeof CreateTournamentEventSchema>;
+
+export type TournamentPrizeDto = z.infer<typeof TournamentPrizeSchema>;
 
 export type TournamentEventPreviewDto = {
   id: number;
@@ -30,6 +33,7 @@ export type TournamentEventDetailsDto = TournamentEventPreviewDto & {
   description: string;
   maps: string[];
   participants: TournamentParticipantDto[];
+  prizes: TournamentPrizeDto[];
 };
 
 export type TournamentParticipantDto = SteamUser & {

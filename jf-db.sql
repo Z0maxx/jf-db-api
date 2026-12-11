@@ -480,6 +480,26 @@ CREATE TABLE tournament_map (
 
 ALTER TABLE tournament_map ADD INDEX idx_tournament_map (event_id);
 
+CREATE TABLE tournament_prize (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  amount INT UNSIGNED NOT NULL,
+  unit ENUM('usd', 'key') NOT NULL,
+  placement INT UNSIGNED NOT NULL,
+  event_id INT UNSIGNED NOT NULL,
+  CONSTRAINT fk_tournament_prize_event_id
+    FOREIGN KEY (event_id)
+    REFERENCES tournament_event(id)
+    ON DELETE CASCADE,
+  CONSTRAINT unq_tournament_prize
+    UNIQUE (event_id, placement),
+  CONSTRAINT chk_tournament_prize_amount
+    CHECK (amount > 0),
+  CONSTRAINT chk_tournament_prize_placement
+    CHECK (placement > 0)
+);
+
+ALTER TABLE tournament_prize ADD INDEX idx_tournament_prize (event_id);
+
 CREATE TABLE tournament_matchup (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   type ENUM("winner", "loser") NOT NULL,
