@@ -24,6 +24,7 @@ import {
   CreateTournamentParticipantSchema,
   SetTournamentMatchupsSchema,
   SetTournamentMatchupWinnerSchema,
+  TournamentPrizeSchema,
 } from "#/tournaments/tournaments.schemas";
 import { SetUserDivisionsSchema, SetUserRoleSchema } from "#/users/users.schemas";
 
@@ -264,6 +265,7 @@ const tournamentParticipant = register(
     demomanDivision: division,
   }),
 );
+const tournamentPrize = register("TournamentPrize", TournamentPrizeSchema);
 const tournamentMap = register(
   "TournamentMap",
   z.object({
@@ -293,6 +295,7 @@ register(
     canceled: z.boolean(),
     maps: z.array(tournamentMap),
     participants: z.array(tournamentParticipant),
+    prizes: z.array(tournamentPrize),
   }),
 );
 const tournamentMatchupParticipant = steamUser.extend({
